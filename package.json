@@ -1,0 +1,83 @@
+{
+  "name": "website-sman1cikeusal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.11"
+  },
+  "scripts": {
+    "db": "node skrip/db.mjs",
+    "dev": "next dev -p 3000",
+    "build": "prisma generate && next build",
+    "build:vercel": "prisma generate && prisma migrate deploy && next build",
+    "salin-online": "node --env-file=.env --import tsx skrip/salin-online.ts",
+    "start": "next start -p 3000",
+    "migrasi": "prisma migrate deploy",
+    "seed": "node --env-file-if-exists=.env --import tsx prisma/seed.ts",
+    "buat-akun-awal": "node --env-file-if-exists=.env --import tsx skrip/buat-akun-awal.ts",
+    "pindah-situs-lama": "node --env-file-if-exists=.env --import tsx skrip/pindah-situs-lama.ts",
+    "cek-3d": "node skrip/cek-3d.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "pantau": "node --env-file-if-exists=.env --import tsx skrip/pantau.ts",
+    "backup": "node --env-file-if-exists=.env --import tsx skrip/backup.ts",
+    "pulihkan": "node --env-file-if-exists=.env --import tsx skrip/pulihkan.ts",
+    "cek-axe": "node --env-file-if-exists=.env skrip/cek-axe.mjs",
+    "uji-beban": "node --env-file-if-exists=.env --import tsx skrip/uji-beban.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@react-pdf/renderer": "^4.9.2",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@sentry/nextjs": "^11.29.0",
+    "aws4fetch": "^1.0.20",
+    "exceljs": "^4.4.0",
+    "file-type": "^22.4.0",
+    "jsqr": "^1.4.0",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "nodemailer": "^11.1.0",
+    "pg": "^8.23.1",
+    "posthog-js": "^1.467.13",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.66.1",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "mysql2": "^3.24.7",
+    "effect": "^3.22.1",
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+.env.*
+!.env.contoh
+.vercel
+.data
+src/generated
+*.tsbuildinfo
+next-env.d.ts

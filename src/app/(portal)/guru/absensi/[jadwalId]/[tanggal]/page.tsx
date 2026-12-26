@@ -1,0 +1,23 @@
+"use client";
+import { Users } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { hariTanggal, kirim, useData, useKirim } from "@/komponen/alat";
+import { Info, Judul, Kosong, Lencana, Muat, Orang, Pesan } from "@/komponen/ui";
+const S = [["hadir", "Hadir", "bg-baik"], ["sakit", "Sakit", "bg-awas"], ["izin", "Izin", "bg-tua"], ["alpa", "Alpa", "bg-bahaya"]] as const;
+const KOLOM = "grid gap-x-4 gap-y-2 px-1 lg:grid-cols-[2.5rem_minmax(0,1fr)_24rem_minmax(0,16rem)] lg:items-center lg:px-4";
+export default function Isi() {
+  const { jadwalId, tanggal } = useParams<{ jadwalId: string; tanggal: string }>(), d = useData(`/absensi/${jadwalId}/${tanggal}`), k = useKirim(), r = useRouter(), [m, setM] = useState<any[]>([]), [ada, setAda] = useState(true);
+  useEffect(() => { if (d.data) { setM(d.data.murid); setAda(d.data.terlaksana); } }, [d.data]);
+  const ubah = (id: string, x: object) => { k.bersihkan(); setM((l) => l.map((a) => (a.murid_id === id ? { ...a, ...x } : a))); }, ikut = m.filter((a) => a.tercatat || !a.terkunci), tidak = ikut.filter((a) => a.status !== "hadir").length;
+  return <Muat d={d}>{(x: any) => <><Judul kembali={["/guru/absensi", "Semua pertemuan"]} ket={`${hariTanggal(tanggal)}, ${x.jam_mulai}–${x.jam_selesai}, ${x.ruang}`}>{x.kelas} · {x.mapel}</Judul>
+    {x.bisa_diubah && <Info>{x.terisi ? "Absensi ini sudah tersimpan. Perubahan Anda tercatat di log." : "Semua murid ditandai hadir. Ubah yang tidak hadir, lalu tekan Simpan."}</Info>}
+    {x.bisa_diubah && <label className="papan mb-6 flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 shrink-0 accent-tua" checked={!ada} onChange={(e) => setAda(!e.target.checked)} />Pertemuan ini tidak terlaksana, misalnya karena acara sekolah</label>}
+    {ada && (m.length ? <section className="bagian mb-28" aria-labelledby="judul-peserta"><h2 id="judul-peserta" className="mb-4 flex items-center gap-2 text-lg"><Users aria-hidden className="size-5 text-tua" />Murid</h2>
+      <div aria-hidden className={`${KOLOM} hidden rounded-md bg-[#eff7f9] py-3 text-sm font-semibold lg:grid`}><span>No</span><span>Nama</span><span>Status kehadiran</span><span>Keterangan</span></div>
+      <ul className="divide-y divide-garis">{m.map((a) => { const mati = !x.bisa_diubah || a.terkunci, kosong = a.terkunci && !a.tercatat; return <li key={a.murid_id} className={`${KOLOM} py-3`}><span className="text-redup tabular-nums max-lg:hidden">{a.nomor_absen}</span>
+        <div><p id={`n${a.murid_id}`} className="font-semibold"><Orang nama={a.nama} nis={a.nis} /></p>{(a.surat || a.terkunci) && <p className="mt-1.5 flex flex-wrap gap-1.5">{a.surat && <Lencana nada="info">Ada surat {a.surat}</Lencana>}{a.terkunci && <Lencana>{a.tercatat ? "Terkunci" : "Tidak dicatat"}, rapor sudah diajukan</Lencana>}</p>}</div>
+        <div role="radiogroup" aria-labelledby={`n${a.murid_id}`} className={`grid grid-cols-4 gap-1.5 ${kosong ? "invisible max-lg:hidden" : ""}`}>{S.map(([s, n, w]) => <label key={s} className={`grid min-h-11 place-items-center rounded-md border text-sm font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-muda ${a.status === s ? `${w} border-transparent text-white` : "border-garis bg-white"}`}><input type="radio" className="sr-only" name={a.murid_id} disabled={mati} checked={a.status === s} onChange={() => ubah(a.murid_id, { status: s })} />{n}</label>)}</div>
+        {a.status !== "hadir" && !kosong ? <input className="isian" aria-label={`Catatan untuk ${a.nama}`} placeholder="Catatan, terlihat murid sekelas" maxLength={200} disabled={mati} value={a.catatan} onChange={(e) => ubah(a.murid_id, { catatan: e.target.value })} /> : <span className="text-redup max-lg:hidden">-</span>}</li>; })}</ul></section> : <Kosong>Kelas ini belum punya murid.</Kosong>)}
+    {x.bisa_diubah && <div className="sticky bottom-0 -mx-4 border-t border-garis bg-white px-4 py-3 sm:mx-0 sm:rounded-t-lg sm:border-x"><Pesan galat={k.galat} /><div className="flex items-center justify-between gap-3"><p>{ada ? `${ikut.length - tidak} hadir, ${tidak} tidak hadir` : "Tidak dihitung di rekap"}</p><button type="button" className="tombol" disabled={k.proses} onClick={async () => { if (await k.jalan(() => kirim("PUT", `/absensi/${jadwalId}/${tanggal}`, { terlaksana: ada, murid: ada ? m.map((a) => ({ murid_id: a.murid_id, status: a.status, catatan: a.catatan })) : [] }))) r.push("/guru"); }}>{k.proses ? "Menyimpan" : k.galat?.kode === "KONEKSI" ? "Kirim ulang" : "Simpan"}</button></div></div>}</>}</Muat>;
+}

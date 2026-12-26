@@ -1,0 +1,56 @@
+x-web: &web
+  image: website-sekolah
+  pull_policy: never
+  restart: unless-stopped
+  depends_on: { migrasi: { condition: service_completed_successfully } }
+  volumes: ["berkas:/berkas", "cadangan:/cadangan"]
+  environment: &lingkungan
+    DATABASE_URL: "postgresql://sekolah:${POSTGRES_PASSWORD}@db:5432/sekolah"
+    APP_URL: "https://${DOMAIN:?isi di .env}"
+    SMTP_URL: "${SMTP_URL:?isi di .env}"
+    EMAIL_PENGIRIM: "${EMAIL_PENGIRIM:?isi di .env}"
+    EMAIL_PENANGGUNG_JAWAB: "${EMAIL_PENANGGUNG_JAWAB:?isi di .env}"
+    # File unggahan. Kalau S3_ENDPOINT kosong, disimpan di disk server.
+    DIREKTORI_FILE: /berkas
+    S3_ENDPOINT: "${S3_ENDPOINT:-}"
+    S3_REGION: "${S3_REGION:-}"
+    S3_BUCKET: "${S3_BUCKET:-}"
+    S3_ACCESS_KEY: "${S3_ACCESS_KEY:-}"
+    S3_SECRET_KEY: "${S3_SECRET_KEY:-}"
+    # Backup, sebaiknya di penyedia lain.
+    BACKUP_KUNCI: "${BACKUP_KUNCI:?isi di .env}"
+    BACKUP_DIREKTORI: /cadangan
+    BACKUP_S3_ENDPOINT: "${BACKUP_S3_ENDPOINT:-}"
+    BACKUP_S3_REGION: "${BACKUP_S3_REGION:-}"
+    BACKUP_S3_BUCKET: "${BACKUP_S3_BUCKET:-}"
+    BACKUP_S3_ACCESS_KEY: "${BACKUP_S3_ACCESS_KEY:-}"
+    BACKUP_S3_SECRET_KEY: "${BACKUP_S3_SECRET_KEY:-}"
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment: { POSTGRES_USER: sekolah, POSTGRES_DB: sekolah, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?isi di .env}" }
+    volumes: ["pg:/var/lib/postgresql"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U sekolah"], interval: 5s, retries: 12 }
+  # Membangun image dan memperbarui database, lalu selesai.
+  migrasi:
+    <<: *web
+    build: .
+    pull_policy: build
+    restart: "no"
+    command: ["npx", "prisma", "migrate", "deploy"]
+    depends_on: { db: { condition: service_healthy } }
+  # Tiga proses supaya 350 pengguna bersamaan tetap terlayani. Diukur dengan skrip/uji-beban.ts.
+  web:
+    <<: *web
+    deploy: { replicas: 3 }
+  pantau:
+    <<: *web
+    command: ["npm", "run", "pantau"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+volumes: { pg: {}, berkas: {}, cadangan: {}, caddy: {} }

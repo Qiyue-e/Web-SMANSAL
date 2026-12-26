@@ -1,0 +1,1 @@
+export default function robots() { return { rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/murid", "/guru", "/staf", "/kepsek", "/akun", "/semester", "/verifikasi/", "/ganti-kata-sandi", "/reset-kata-sandi/"] } }; }

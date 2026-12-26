@@ -1,0 +1,6 @@
+"use client";
+import Link from "next/link";
+import { useData } from "@/komponen/alat";
+import { Judul, Kosong, Muat } from "@/komponen/ui";
+function Kelas({ k }: { k: any }) { const d = useData(`/kelas/${k.id}/rapor`), n = (s: string) => d.data?.data.filter((r: any) => r.status === s).length ?? 0; return <Link href={`/kepsek/rapor/${k.id}`} className={`kartu flex items-center justify-between gap-3 hover:border-tua ${n("diajukan") ? "border-tua" : ""}`}><span><strong className="text-lg">{k.nama}</strong><span className="block text-redup">{k.wali ?? "Belum ada wali kelas"}</span></span><span className="text-right">{d.data ? <><strong className="block">{n("diajukan")} menunggu</strong><span className="text-redup">{n("disetujui")} dari {d.data.data.length} disetujui</span></> : <span className="text-redup">{d.galat ? "Gagal dimuat" : "Memuat"}</span>}</span></Link>; }
+export default function Rapor() { const d = useData("/kelas"); return <><Judul>Rapor</Judul><Muat d={d}>{(x: any) => { const k = x.data.filter((y: any) => y.jenis === "reguler"); return k.length ? <ul className="grid gap-3 md:grid-cols-2">{k.map((y: any) => <li key={y.id}><Kelas k={y} /></li>)}</ul> : <Kosong>Belum ada kelas di tahun ajaran ini.</Kosong>; }}</Muat></>; }

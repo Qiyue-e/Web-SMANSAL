@@ -1,0 +1,11 @@
+{
+  "objek": ["GedungUtama", "Lingkungan", "Pohon", "InteriorKelas", "InteriorPerpustakaan", "InteriorLab", "Gerbang", "PanelKelas", "PanelPerpustakaan", "PanelLab", "TiangBendera", "Bendera", "RigBendera", "Bendera01", "Bendera02", "Bendera03", "Bendera04", "Bendera05", "Bendera06", "KameraUtama", "TitikKelas", "TitikPerpustakaan", "TitikLab", "TitikLapangan"],
+  "animasi": { "KameraPembuka": 5, "GerbangBuka": 2, "BenderaKibar": 2, "KameraKeliling": 20, "PanelKelasBuka": 1, "PanelPerpustakaanBuka": 1, "PanelLabBuka": 1 },
+  "batas": { "byte": 5242880, "segitiga": 100000, "tekstur": 2048 },
+  "area": [
+    { "kode": "Kelas", "dari": 0.15, "sampai": 0.3, "diam": 0.225 },
+    { "kode": "Perpustakaan", "dari": 0.4, "sampai": 0.55, "diam": 0.475 },
+    { "kode": "Lab", "dari": 0.65, "sampai": 0.8, "diam": 0.725 },
+    { "kode": "Lapangan", "dari": 0.9, "sampai": 1.01, "diam": 0.98 }
+  ]
+}

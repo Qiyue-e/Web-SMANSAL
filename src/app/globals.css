@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), "Segoe UI", sans-serif;
+  --color-muda: #14aec2;
+  --color-pucat: #e6f7fa;
+  --color-tua: #0b7285;
+  --color-tua-2: #095c6b;
+  --color-gelap: #16323a;
+  --color-redup: #4a636b;
+  --color-garis: #cfe0e4;
+  --color-bahaya: #d01c1c;
+  /* Cerah hanya untuk bulatan dan ikon. Untuk tulisan pakai bahaya dan baik supaya tetap terbaca. */
+  --color-bahaya-cerah: #f03030;
+  --color-bahaya-pucat: #fdeceb;
+  --color-awas: #7a5200;
+  --color-awas-pucat: #fff4d9;
+  --color-baik: #0a7a37;
+  --color-baik-cerah: #14ab4b;
+  --color-baik-pucat: #e5f5ec;
+  --color-latar: #f6fafb;
+}
+@layer base {
+  html { color: var(--color-gelap); background: #fff; scroll-padding-top: 5rem; }
+  body { font-size: 1rem; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  h1, h2, h3 { line-height: 1.2; text-wrap: balance; font-weight: 700; }
+  button, [role="button"], summary, select, label:has(input[type="checkbox"]) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-muda); outline-offset: 2px; border-radius: 4px; }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(22 50 58 / 0.5); }
+}
+@layer components {
+  .wadah { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .tombol { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-tua px-4 py-2 text-center font-semibold text-white transition-colors hover:bg-tua-2 disabled:cursor-not-allowed disabled:bg-[#8aa3aa]; }
+  .tombol-2 { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-tua bg-white px-4 py-2 text-center font-semibold text-tua transition-colors hover:bg-pucat disabled:cursor-not-allowed disabled:border-garis disabled:text-[#6f868d]; }
+  .tombol-bahaya { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-bahaya px-4 py-2 font-semibold text-white hover:bg-[#8f1d17]; }
+  .isian { @apply block min-h-11 w-full rounded-lg border border-[#7f9aa2] bg-white px-3 py-2 text-base text-gelap placeholder:text-[#647d85] disabled:bg-latar; }
+  .isian[aria-invalid="true"] { @apply border-bahaya; }
+  .isian-sandi { @apply pr-12; }
+  .isian-sandi::-ms-reveal { display: none; } /* Edge punya tombol mata sendiri; cukup satu. */
+  .kartu { @apply rounded-xl border border-garis bg-white p-4 sm:p-5; }
+  .tautan { @apply font-semibold text-tua underline decoration-1 underline-offset-4 hover:decoration-2; }
+  .tabel { @apply overflow-x-auto; }
+  .ikon-tekan { @apply grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/70; }
+
+  /* Portal setelah login: gaya kaca. Kartu hanya tembus pandang tanpa blur, karena latarnya sudah halus dan blur di banyak kartu
+     berat untuk HP murah. Blur dipakai di lapisan yang benar-benar menutupi isi: bilah atas, menu akun, laci, dan jendela. */
+  .portal { --panel: #eef9fb; --color-redup: #38525a; --kaca: linear-gradient(140deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.54)); --langit: radial-gradient(34rem 58rem at 0 0, #0f8196, transparent 78%), radial-gradient(26rem 30rem at 0 100%, #0c5f73, transparent 78%), #073543; background: var(--langit) fixed; }
+  .portal .panel-kaca { min-height: 100dvh; background: radial-gradient(42rem 30rem at 88% 14rem, rgb(20 174 194 / 0.36), transparent 70%) 0 0 / 100% 70rem, radial-gradient(40rem 26rem at 42% 48rem, rgb(96 190 240 / 0.34), transparent 70%) 0 0 / 100% 70rem, var(--panel); }
+  .menu-kaca { @apply text-white; }
+  .gulir-menu { scrollbar-width: none; mask-image: linear-gradient(to bottom, transparent, #000 0.5rem, #000 calc(100% - 2.5rem), transparent); }
+  .butir { @apply relative flex min-h-11 items-center gap-3 rounded-full border border-white/15 px-4 text-[0.95rem] font-medium transition-colors lg:mr-5; background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
+  .butir:hover { background: rgb(255 255 255 / 0.18); }
+  .butir-aktif, .butir-aktif:hover { @apply border-transparent font-semibold text-tua-2; background: var(--panel); box-shadow: none; }
+  .kartu-akun { @apply mx-4 mb-4 mt-2 flex shrink-0 items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-2.5 transition-colors hover:bg-white/20; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18); }
+  .bilah-kaca { background: rgb(238 249 251 / 0.72); backdrop-filter: blur(18px) saturate(1.5); border-bottom: 1px solid rgb(255 255 255 / 0.8); }
+  .keping { @apply min-h-9 items-center gap-1.5 rounded-full border border-white bg-white/60 px-3; }
+  .kaca-pekat { border: 1px solid #fff; background: #fff; box-shadow: 0 18px 48px rgb(8 47 58 / 0.22); }
+  .portal :is(.bagian, .papan, .tabel, .kartu) { @apply rounded-2xl border border-white/90; background: var(--kaca); box-shadow: 0 10px 30px rgb(9 92 107 / 0.1), inset 0 1px 0 #fff; }
+  .portal .bagian { @apply p-4 sm:p-6; }
+  .portal .papan { @apply p-4 sm:px-6; }
+  .portal .kartu { @apply p-4 sm:p-5; }
+  .portal .bagian .kartu { @apply rounded-xl sm:p-4; background: rgb(255 255 255 / 0.5); box-shadow: 0 1px 3px rgb(9 92 107 / 0.08); }
+  .portal .bagian .tabel { @apply rounded-xl; background: rgb(255 255 255 / 0.45); box-shadow: none; }
+  .portal .tabel thead { background: rgb(20 174 194 / 0.14); }
+  .portal :is(.tombol, .tombol-2, .tombol-bahaya) { @apply rounded-full px-5; }
+  .portal .isian { @apply rounded-xl; }
+  .segmen { @apply min-h-11 rounded-full border border-white px-3 text-sm font-semibold transition-colors; background: rgb(255 255 255 / 0.6); box-shadow: 0 1px 3px rgb(9 92 107 / 0.12); }
+  .segmen:hover { background: #fff; }
+  .segmen:is([aria-selected="true"], [aria-pressed="true"]) { @apply border-transparent text-white; background: linear-gradient(180deg, #0f7d91, #0a6273); box-shadow: 0 6px 16px rgb(11 114 133 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+  .portal .tombol { background-image: linear-gradient(180deg, #0f7d91, #0a6273); box-shadow: 0 6px 16px rgb(11 114 133 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+  .portal .tombol:hover { background-image: linear-gradient(180deg, #0b6e80, #085463); }
+  .portal .tombol:disabled { background-image: none; box-shadow: none; }
+  .portal .tombol-2 { background: rgb(255 255 255 / 0.7); }
+  .portal .tombol-2:hover { background: #fff; }
+  .portal dialog { @apply rounded-3xl; border: 1px solid #fff; background: rgb(250 254 255 / 0.95); box-shadow: 0 30px 80px rgb(8 47 58 / 0.35); }
+  .portal dialog::backdrop { background: rgb(8 47 58 / 0.45); backdrop-filter: blur(6px); }
+  /* Halaman login dan kata sandi: kartu kaca di atas gambar gedung sekolah. */
+  .gerbang { --color-redup: #2f474f; --color-tua: #0a6273; }
+  .selubung { background: linear-gradient(115deg, rgb(8 47 58 / 0.3), rgb(15 129 150 / 0.28) 55%, rgb(8 47 58 / 0.55)); }
+  .kartu-masuk { border: 1px solid rgb(255 255 255 / 0.85); border-radius: 2rem; background: linear-gradient(150deg, rgb(255 255 255 / 0.84), rgb(236 249 252 / 0.7)); backdrop-filter: blur(22px) saturate(1.4); box-shadow: 0 30px 80px rgb(8 47 58 / 0.45), inset 0 1px 0 #fff; }
+  .gerbang form .tombol { @apply w-full; }
+  .gerbang .isian { background: rgb(255 255 255 / 0.85); }
+  @media (width < 64rem) {
+    .menu-kaca { background: var(--langit); box-shadow: 0 0 60px rgb(8 47 58 / 0.6); }
+  }
+  @media (width >= 64rem) {
+    .portal .panel-kaca { @apply my-3 mr-3 rounded-[1.75rem]; min-height: calc(100dvh - 1.5rem); box-shadow: 0 20px 60px rgb(0 0 0 / 0.3); }
+    .bilah-kaca { @apply rounded-t-[1.75rem]; }
+    /* Menu aktif menyatu dengan panel isi lewat dua lengkungan ke dalam. */
+    .butir-aktif { @apply mr-0 rounded-r-none; }
+    .butir-aktif::before, .butir-aktif::after { content: ""; position: absolute; right: -1px; width: 1.25rem; height: 1.25rem; pointer-events: none; }
+    .butir-aktif::before { bottom: calc(100% + 1px); background: radial-gradient(circle at 0 0, transparent 1.22rem, var(--panel) 1.25rem); }
+    .butir-aktif::after { top: calc(100% + 1px); background: radial-gradient(circle at 0 100%, transparent 1.22rem, var(--panel) 1.25rem); }
+  }
+}
+@layer utilities {
+  .portal main :is(ul, ol).bg-white { background: rgb(255 255 255 / 0.5); }
+  .portal main .sticky.bottom-0 { background: rgb(255 255 255 / 0.88); backdrop-filter: blur(14px); }
+}
+/* Pengguna yang mematikan efek tembus pandang di perangkatnya mendapat kartu putih penuh. */
+@media (prefers-reduced-transparency: reduce) {
+  .portal { --kaca: #fff; }
+  .kartu-masuk { background: #fff; backdrop-filter: none; }
+  .portal :is(.bagian .kartu, .bagian .tabel, .bilah-kaca, .keping, .tombol-2, dialog), .portal main .sticky.bottom-0 { background: #fff; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

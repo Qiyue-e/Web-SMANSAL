@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 660" font-family="Segoe UI, Arial, sans-serif" role="img"><title>Denah perkiraan SMAN 1 Cikeusal</title>
+<rect width="880" height="660" fill="#F4F8F6"/>
+<polygon points="408,0 456,0 192,336 0,564 0,492 144,312" fill="#D5D9DC"/>
+<polygon points="288,96 324,66 504,192 384,408 180,324 150,300" fill="#E9E3D6"/>
+<polygon points="331,76 496,194 460,235 304,118" fill="#14AEC2" stroke="#0B7285" stroke-width="2"/>
+<polygon points="446,64 692,89 675,164 442,140" fill="#14AEC2" stroke="#0B7285" stroke-width="2"/>
+<polygon points="529,179 675,297 634,364 485,256" fill="#14AEC2" stroke="#0B7285" stroke-width="2"/>
+<polygon points="762,112 824,138 701,297 639,266" fill="#14AEC2" stroke="#0B7285" stroke-width="2"/>
+<polygon points="173,317 496,563 455,615 137,369" fill="#14AEC2" stroke="#0B7285" stroke-width="2"/>
+<polygon points="557,333 639,369 496,559 445,507" fill="#14AEC2" stroke="#0B7285" stroke-width="2"/>
+<polygon points="357,194 403,225 311,379 250,333" fill="#FFFFFF" stroke="#0B7285" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="706,292 767,323 706,415 644,394" fill="#FFFFFF" stroke="#0B7285" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="475,271 568,333 470,466 377,400" fill="#8CCB9B" stroke="#7A2E2E" stroke-width="4"/>
+<text x="398" y="164" text-anchor="middle" font-size="22" font-weight="600" fill="#16323A">A</text>
+<text x="564" y="122" text-anchor="middle" font-size="22" font-weight="600" fill="#16323A">B</text>
+<text x="581" y="282" text-anchor="middle" font-size="22" font-weight="600" fill="#16323A">C</text>
+<text x="731" y="211" text-anchor="middle" font-size="22" font-weight="600" fill="#16323A">D</text>
+<text x="315" y="474" text-anchor="middle" font-size="22" font-weight="600" fill="#16323A">E</text>
+<text x="534" y="450" text-anchor="middle" font-size="22" font-weight="600" fill="#16323A">F</text>
+<text x="330" y="291" text-anchor="middle" font-size="22" font-weight="600" fill="#16323A">G</text>
+<text x="706" y="364" text-anchor="middle" font-size="22" font-weight="600" fill="#16323A">H</text>
+<text x="472" y="372" text-anchor="middle" font-size="16" fill="#16323A">Lapangan</text>
+<text transform="translate(72,458) rotate(-52)" text-anchor="middle" font-size="16" fill="#16323A">Jl. Raya Cilayang</text>
+<text x="262" y="222" text-anchor="middle" font-size="15" fill="#16323A">Halaman</text><text x="262" y="241" text-anchor="middle" font-size="15" fill="#16323A">depan</text>
+<g fill="none" stroke="#16323A" stroke-width="2"><path d="M836 90V40M826 54L836 38L846 54"/><path d="M700 622H820M700 614V630M820 614V630"/></g><text x="836" y="110" text-anchor="middle" font-size="16" fill="#16323A">U</text><text x="760" y="606" text-anchor="middle" font-size="15" fill="#16323A">20 meter</text>
+<text x="20" y="606" font-size="15" fill="#16323A">Denah perkiraan, digambar dari citra satelit</text><text x="20" y="626" font-size="15" fill="#16323A">Esri/Vantor 19 Desember 2023. Perlu diperiksa sekolah.</text>
+<text x="20" y="646" font-size="15" fill="#16323A">Garis putus-putus = kanopi beratap putih</text></svg>

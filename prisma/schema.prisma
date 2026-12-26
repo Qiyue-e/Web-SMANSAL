@@ -1,0 +1,779 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Peran {
+  murid
+  guru
+  staf
+  kepala_sekolah
+}
+
+enum JenisKelamin {
+  L
+  P
+}
+
+enum StatusMurid {
+  aktif
+  lulus
+  pindah
+  keluar
+}
+
+enum JenisPermintaan {
+  salinan
+  perbaikan
+  penarikan
+}
+
+enum JenisSemester {
+  ganjil
+  genap
+}
+
+enum JenisKelas {
+  reguler
+  pilihan
+}
+
+enum TingkatPrestasi {
+  sekolah
+  kecamatan
+  kabupaten
+  provinsi
+  nasional
+  internasional
+}
+
+enum Jurusan {
+  IPA
+  IPS
+}
+
+enum StatusHadir {
+  hadir
+  sakit
+  izin
+  alpa
+}
+
+enum JenisIzin {
+  sakit
+  izin
+}
+
+enum Kategori {
+  tugas
+  ulangan
+  tengah_semester
+  akhir_semester
+  /// Dihitung sendiri sebagai nilai praktik, tidak masuk nilai pengetahuan.
+  praktik
+}
+
+/// Kelompok mata pelajaran di rapor: A dan B umum, C peminatan.
+enum Kelompok {
+  A
+  B
+  C
+}
+
+enum Predikat {
+  A
+  B
+  C
+  D
+}
+
+enum StatusRapor {
+  draf
+  diajukan
+  dikembalikan
+  disetujui
+}
+
+enum Keputusan {
+  naik
+  tinggal
+  lulus
+}
+
+enum StatusKoreksi {
+  menunggu
+  disetujui
+  ditolak
+  selesai
+}
+
+enum StatusSurat {
+  diajukan
+  menunggu_persetujuan
+  dikembalikan
+  terbit
+  ditolak
+  dibatalkan
+}
+
+enum StatusBerita {
+  draf
+  terbit
+}
+
+enum Sasaran {
+  publik
+  semua
+  peran
+  kelas
+}
+
+model pengguna {
+  id                String        @id @default(uuid()) @db.Uuid
+  peran             Peran
+  nama              String
+  login_id          String        @unique
+  hash_sandi        String
+  wajib_ganti_sandi Boolean       @default(true)
+  aktif             Boolean       @default(true)
+  login_terakhir_at DateTime?     @db.Timestamptz
+  dibuat_at         DateTime      @default(now()) @db.Timestamptz
+  diubah_at         DateTime      @updatedAt @db.Timestamptz
+  murid             murid?
+  pegawai           pegawai?
+  sesi              sesi_login[]
+  token             token_reset[]
+}
+
+model sesi_login {
+  id                String   @id @default(uuid()) @db.Uuid
+  pengguna_id       String   @db.Uuid
+  hash_token        String   @unique
+  aktif_terakhir_at DateTime @db.Timestamptz
+  kedaluwarsa_at    DateTime @db.Timestamptz
+  ip                String
+  perangkat         String
+  dibuat_at         DateTime @default(now()) @db.Timestamptz
+  pengguna          pengguna @relation(fields: [pengguna_id], references: [id], onDelete: Cascade)
+
+  @@index([pengguna_id])
+}
+
+model token_reset {
+  id             String    @id @default(uuid()) @db.Uuid
+  pengguna_id    String    @db.Uuid
+  hash_token     String    @unique
+  kedaluwarsa_at DateTime  @db.Timestamptz
+  dipakai_at     DateTime? @db.Timestamptz
+  dibuat_at      DateTime  @default(now()) @db.Timestamptz
+  pengguna       pengguna  @relation(fields: [pengguna_id], references: [id], onDelete: Cascade)
+}
+
+model percobaan_login {
+  id        String   @id @default(uuid()) @db.Uuid
+  login_id  String
+  ip        String
+  berhasil  Boolean
+  dibuat_at DateTime @default(now()) @db.Timestamptz
+
+  @@index([login_id, dibuat_at])
+  @@index([ip, dibuat_at])
+}
+
+model murid {
+  id             String             @id @default(uuid()) @db.Uuid
+  pengguna_id    String             @unique @db.Uuid
+  nis            String             @unique
+  nisn           String?            @unique
+  nik            String?            @unique
+  jenis_kelamin  JenisKelamin
+  tempat_lahir   String?
+  tanggal_lahir  DateTime           @db.Date
+  agama          String?
+  alamat         String?
+  no_hp          String?
+  nama_wali      String
+  telepon_wali   String
+  foto_file_id   String?            @db.Uuid
+  status         StatusMurid        @default(aktif)
+  tanggal_status DateTime           @default(now()) @db.Date
+  dibuat_at      DateTime           @default(now()) @db.Timestamptz
+  diubah_at      DateTime           @updatedAt @db.Timestamptz
+  pengguna       pengguna           @relation(fields: [pengguna_id], references: [id])
+  persetujuan    persetujuan_wali[]
+  permintaan     permintaan_data[]
+  keanggotaan    anggota_kelas[]
+  absensi        absensi[]
+  izin           izin_murid[]
+  nilai          nilai[]
+  capaian        capaian[]
+  rapor          rapor[]
+  pengumpulan    pengumpulan[]
+  surat          surat[]
+  prestasi       prestasi[]
+  validasi       pertemuan[]
+}
+
+model prestasi {
+  id        String          @id @default(uuid()) @db.Uuid
+  murid_id  String          @db.Uuid
+  peringkat String
+  kegiatan  String
+  tingkat   TingkatPrestasi
+  tanggal   DateTime        @db.Date
+  dibuat_at DateTime        @default(now()) @db.Timestamptz
+  murid     murid           @relation(fields: [murid_id], references: [id])
+
+  @@index([tanggal])
+}
+
+model persetujuan_wali {
+  id           String    @id @default(uuid()) @db.Uuid
+  murid_id     String    @db.Uuid
+  tanggal      DateTime  @db.Date
+  file_id      String?   @db.Uuid
+  foto_publik  Boolean   @default(false)
+  ditarik_at   DateTime? @db.Timestamptz
+  dicatat_oleh String    @db.Uuid
+  dibuat_at    DateTime  @default(now()) @db.Timestamptz
+  murid        murid     @relation(fields: [murid_id], references: [id])
+
+  @@index([murid_id])
+}
+
+model pegawai {
+  id            String        @id @default(uuid()) @db.Uuid
+  pengguna_id   String        @unique @db.Uuid
+  nip           String?
+  nuptk         String?
+  nik           String?
+  jenis_kelamin JenisKelamin?
+  agama         String?
+  telepon       String?
+  jabatan       String?
+  dibuat_at     DateTime      @default(now()) @db.Timestamptz
+  diubah_at     DateTime      @updatedAt @db.Timestamptz
+  pengguna      pengguna      @relation(fields: [pengguna_id], references: [id])
+  kelas_wali    kelas[]
+  pengajaran    pengajaran[]
+}
+
+model permintaan_data {
+  id             String          @id @default(uuid()) @db.Uuid
+  murid_id       String          @db.Uuid
+  pemohon        String
+  jenis          JenisPermintaan
+  catatan        String
+  selesai_at     DateTime?       @db.Timestamptz
+  ditangani_oleh String          @db.Uuid
+  dibuat_at      DateTime        @default(now()) @db.Timestamptz
+  murid          murid           @relation(fields: [murid_id], references: [id])
+}
+
+model tahun_ajaran {
+  id       String     @id @default(uuid()) @db.Uuid
+  nama     String     @unique
+  mulai    DateTime   @db.Date
+  selesai  DateTime   @db.Date
+  aktif    Boolean    @default(false)
+  semester semester[]
+  kelas    kelas[]
+}
+
+model semester {
+  id              String        @id @default(uuid()) @db.Uuid
+  tahun_ajaran_id String        @db.Uuid
+  jenis           JenisSemester
+  mulai           DateTime      @db.Date
+  selesai         DateTime      @db.Date
+  tanggal_rapor   DateTime?     @db.Date
+  bobot_tugas     Int           @default(30) @db.SmallInt
+  bobot_ulangan   Int           @default(30) @db.SmallInt
+  bobot_tengah    Int           @default(20) @db.SmallInt
+  bobot_akhir     Int           @default(20) @db.SmallInt
+  aktif           Boolean       @default(false)
+  diubah_at       DateTime      @updatedAt @db.Timestamptz
+  tahun_ajaran    tahun_ajaran  @relation(fields: [tahun_ajaran_id], references: [id])
+  pengajaran      pengajaran[]
+  rapor           rapor[]
+
+  @@unique([tahun_ajaran_id, jenis])
+}
+
+model hari_libur {
+  id         String   @id @default(uuid()) @db.Uuid
+  tanggal    DateTime @unique @db.Date
+  keterangan String
+}
+
+model kelas {
+  id              String          @id @default(uuid()) @db.Uuid
+  tahun_ajaran_id String          @db.Uuid
+  nama            String
+  tingkat         Int             @db.SmallInt
+  jenis           JenisKelas      @default(reguler)
+  jurusan         Jurusan?
+  wali_kelas_id   String?         @db.Uuid
+  diubah_at       DateTime        @updatedAt @db.Timestamptz
+  tahun_ajaran    tahun_ajaran    @relation(fields: [tahun_ajaran_id], references: [id])
+  wali_kelas      pegawai?        @relation(fields: [wali_kelas_id], references: [id])
+  anggota         anggota_kelas[]
+  pengajaran      pengajaran[]
+  rapor           rapor[]
+  pengumuman      pengumuman[]
+
+  @@unique([tahun_ajaran_id, nama])
+  @@unique([tahun_ajaran_id, wali_kelas_id])
+}
+
+model anggota_kelas {
+  id          String    @id @default(uuid()) @db.Uuid
+  kelas_id    String    @db.Uuid
+  murid_id    String    @db.Uuid
+  nomor_absen Int       @db.SmallInt
+  mulai       DateTime  @db.Date
+  selesai     DateTime? @db.Date
+  kelas       kelas     @relation(fields: [kelas_id], references: [id])
+  murid       murid     @relation(fields: [murid_id], references: [id])
+
+  @@index([murid_id])
+  @@index([kelas_id])
+}
+
+model mata_pelajaran {
+  id           String       @id @default(uuid()) @db.Uuid
+  kode         String       @unique
+  nama         String
+  batas_tuntas Int          @default(75) @db.SmallInt
+  urutan_rapor Int          @default(0) @db.SmallInt
+  kelompok     Kelompok     @default(A)
+  /// Nama khusus di rapor, misalnya "Lintas Minat 1 (Bahasa Inggris)". Kosong berarti memakai nama biasa.
+  nama_rapor   String?
+  aktif        Boolean      @default(true)
+  pengajaran   pengajaran[]
+}
+
+model pengajaran {
+  id                String          @id @default(uuid()) @db.Uuid
+  nomor             Int             @unique @default(autoincrement())
+  semester_id       String          @db.Uuid
+  kelas_id          String          @db.Uuid
+  mata_pelajaran_id String          @db.Uuid
+  guru_id           String          @db.Uuid
+  selesai_at        DateTime?       @db.Timestamptz
+  semester          semester        @relation(fields: [semester_id], references: [id])
+  kelas             kelas           @relation(fields: [kelas_id], references: [id])
+  mapel             mata_pelajaran  @relation(fields: [mata_pelajaran_id], references: [id])
+  guru              pegawai         @relation(fields: [guru_id], references: [id])
+  jadwal            jadwal[]
+  pertemuan         pertemuan[]
+  penilaian         penilaian[]
+  capaian           capaian[]
+  materi            materi[]
+  tugas             tugas[]
+  koreksi           koreksi_rapor[]
+  rps_materi        rps_materi[]
+  rps_evaluasi      rps_evaluasi[]
+  rps_referensi     rps_referensi[]
+
+  @@unique([semester_id, kelas_id, mata_pelajaran_id])
+  @@index([guru_id])
+}
+
+model rps_materi {
+  id            String      @id @default(uuid()) @db.Uuid
+  pengajaran_id String      @db.Uuid
+  urutan        Int         @db.SmallInt
+  cp            String
+  materi        String
+  metode        String
+  alokasi       String
+  pengajaran    pengajaran  @relation(fields: [pengajaran_id], references: [id], onDelete: Cascade)
+  pertemuan     pertemuan[]
+
+  @@index([pengajaran_id])
+}
+
+model rps_evaluasi {
+  id            String     @id @default(uuid()) @db.Uuid
+  pengajaran_id String     @db.Uuid
+  urutan        Int        @db.SmallInt
+  aspek         String
+  rencana       String
+  pengajaran    pengajaran @relation(fields: [pengajaran_id], references: [id], onDelete: Cascade)
+
+  @@index([pengajaran_id])
+}
+
+model rps_referensi {
+  id            String     @id @default(uuid()) @db.Uuid
+  pengajaran_id String     @db.Uuid
+  urutan        Int        @db.SmallInt
+  referensi     String
+  pengajaran    pengajaran @relation(fields: [pengajaran_id], references: [id], onDelete: Cascade)
+
+  @@index([pengajaran_id])
+}
+
+model jam_sekolah {
+  id            String   @id @default(uuid()) @db.Uuid
+  berlaku_mulai DateTime @unique @db.Date
+  jam           Json
+  dibuat_oleh   String?  @db.Uuid
+  dibuat_at     DateTime @default(now()) @db.Timestamptz
+}
+
+model jadwal {
+  id              String      @id @default(uuid()) @db.Uuid
+  pengajaran_id   String      @db.Uuid
+  hari            Int         @db.SmallInt
+  jam_mulai       String      @db.VarChar(5)
+  jam_selesai     String      @db.VarChar(5)
+  ruang           String
+  berlaku_mulai   DateTime    @db.Date
+  berlaku_selesai DateTime?   @db.Date
+  pengajaran      pengajaran  @relation(fields: [pengajaran_id], references: [id])
+  pertemuan       pertemuan[]
+
+  @@index([hari])
+}
+
+model pertemuan {
+  id              String      @id @default(uuid()) @db.Uuid
+  jadwal_id       String      @db.Uuid
+  pengajaran_id   String      @db.Uuid
+  tanggal         DateTime    @db.Date
+  jam_mulai       String      @db.VarChar(5)
+  jam_selesai     String      @db.VarChar(5)
+  terlaksana      Boolean     @default(true)
+  diisi_oleh      String      @db.Uuid
+  diisi_at        DateTime    @default(now()) @db.Timestamptz
+  /// Salah selama guru baru mengabsen sebagian murid.
+  lengkap         Boolean     @default(true)
+  topik           String?
+  rps_materi_id   String?     @db.Uuid
+  divalidasi_oleh String?     @db.Uuid
+  divalidasi_at   DateTime?   @db.Timestamptz
+  qr_rahasia      String?
+  qr_sampai       DateTime?   @db.Timestamptz
+  rps_materi      rps_materi? @relation(fields: [rps_materi_id], references: [id], onDelete: SetNull)
+  validator       murid?      @relation(fields: [divalidasi_oleh], references: [id], onDelete: SetNull)
+  jadwal          jadwal      @relation(fields: [jadwal_id], references: [id])
+  pengajaran      pengajaran  @relation(fields: [pengajaran_id], references: [id])
+  absensi         absensi[]
+
+  @@unique([jadwal_id, tanggal])
+  @@index([tanggal])
+}
+
+model absensi {
+  id           String      @id @default(uuid()) @db.Uuid
+  pertemuan_id String      @db.Uuid
+  murid_id     String      @db.Uuid
+  status       StatusHadir
+  catatan      String?
+  diubah_at    DateTime    @updatedAt @db.Timestamptz
+  pertemuan    pertemuan   @relation(fields: [pertemuan_id], references: [id])
+  murid        murid       @relation(fields: [murid_id], references: [id])
+
+  @@unique([pertemuan_id, murid_id])
+  @@index([murid_id])
+}
+
+model izin_murid {
+  id           String    @id @default(uuid()) @db.Uuid
+  murid_id     String    @db.Uuid
+  jenis        JenisIzin
+  mulai        DateTime  @db.Date
+  selesai      DateTime  @db.Date
+  keterangan   String
+  file_id      String?   @db.Uuid
+  dicatat_oleh String    @db.Uuid
+  dibuat_at    DateTime  @default(now()) @db.Timestamptz
+  murid        murid     @relation(fields: [murid_id], references: [id])
+
+  @@index([murid_id])
+}
+
+model penilaian {
+  id            String     @id @default(uuid()) @db.Uuid
+  pengajaran_id String     @db.Uuid
+  judul         String
+  kategori      Kategori
+  tanggal       DateTime   @db.Date
+  dihitung      Boolean    @default(true)
+  terbit_at     DateTime?  @db.Timestamptz
+  dibuat_at     DateTime   @default(now()) @db.Timestamptz
+  pengajaran    pengajaran @relation(fields: [pengajaran_id], references: [id])
+  nilai         nilai[]
+  tugas         tugas?
+
+  @@index([pengajaran_id])
+}
+
+model nilai {
+  id           String    @id @default(uuid()) @db.Uuid
+  penilaian_id String    @db.Uuid
+  murid_id     String    @db.Uuid
+  skor         Decimal?  @db.Decimal(5, 2)
+  dikecualikan Boolean   @default(false)
+  diubah_at    DateTime  @updatedAt @db.Timestamptz
+  penilaian    penilaian @relation(fields: [penilaian_id], references: [id], onDelete: Cascade)
+  murid        murid     @relation(fields: [murid_id], references: [id])
+
+  @@unique([penilaian_id, murid_id])
+  @@index([murid_id])
+}
+
+model capaian {
+  id            String     @id @default(uuid()) @db.Uuid
+  pengajaran_id String     @db.Uuid
+  murid_id      String     @db.Uuid
+  deskripsi     String
+  pengajaran    pengajaran @relation(fields: [pengajaran_id], references: [id])
+  murid         murid      @relation(fields: [murid_id], references: [id])
+
+  @@unique([pengajaran_id, murid_id])
+}
+
+model rapor {
+  id                  String          @id @default(uuid()) @db.Uuid
+  murid_id            String          @db.Uuid
+  semester_id         String          @db.Uuid
+  kelas_id            String          @db.Uuid
+  status              StatusRapor     @default(draf)
+  catatan_wali        String?
+  /// Tidak dipakai lagi. Rapor sekolah tidak memuat kokurikuler.
+  kokurikuler         String?
+  spiritual_predikat  Predikat?
+  spiritual_deskripsi String?
+  sosial_predikat     Predikat?
+  sosial_deskripsi    String?
+  ekstrakurikuler     Json            @default("[]")
+  keputusan           Keputusan?
+  alasan_kembali      String?
+  diajukan_at         DateTime?       @db.Timestamptz
+  diubah_at           DateTime        @updatedAt @db.Timestamptz
+  murid               murid           @relation(fields: [murid_id], references: [id])
+  semester            semester        @relation(fields: [semester_id], references: [id])
+  kelas               kelas           @relation(fields: [kelas_id], references: [id])
+  versi               rapor_versi[]
+  koreksi             koreksi_rapor[]
+
+  @@unique([murid_id, semester_id])
+}
+
+model rapor_versi {
+  id             String   @id @default(uuid()) @db.Uuid
+  rapor_id       String   @db.Uuid
+  versi          Int      @db.SmallInt
+  isi            Json
+  disetujui_oleh String   @db.Uuid
+  disetujui_at   DateTime @default(now()) @db.Timestamptz
+  rapor          rapor    @relation(fields: [rapor_id], references: [id])
+
+  @@unique([rapor_id, versi])
+}
+
+model koreksi_rapor {
+  id                String        @id @default(uuid()) @db.Uuid
+  rapor_id          String        @db.Uuid
+  pengajaran_id     String?       @db.Uuid
+  diajukan_oleh     String        @db.Uuid
+  alasan            String
+  status            StatusKoreksi @default(menunggu)
+  catatan_keputusan String?
+  diputuskan_oleh   String?       @db.Uuid
+  diputuskan_at     DateTime?     @db.Timestamptz
+  dibuat_at         DateTime      @default(now()) @db.Timestamptz
+  rapor             rapor         @relation(fields: [rapor_id], references: [id])
+  pengajaran        pengajaran?   @relation(fields: [pengajaran_id], references: [id])
+}
+
+model file {
+  id            String             @id @default(uuid()) @db.Uuid
+  kunci         String             @unique
+  nama_asli     String
+  tipe          String
+  ukuran        Int
+  pengunggah_id String?            @db.Uuid
+  tujuan        String
+  dibuat_at     DateTime           @default(now()) @db.Timestamptz
+  pengumpulan   pengumpulan_file[]
+}
+
+model materi {
+  id            String     @id @default(uuid()) @db.Uuid
+  pengajaran_id String     @db.Uuid
+  judul         String
+  deskripsi     String?
+  file_id       String?    @db.Uuid
+  tautan        String?
+  dibuat_at     DateTime   @default(now()) @db.Timestamptz
+  pengajaran    pengajaran @relation(fields: [pengajaran_id], references: [id])
+}
+
+model tugas {
+  id               String        @id @default(uuid()) @db.Uuid
+  pengajaran_id    String        @db.Uuid
+  penilaian_id     String        @unique @db.Uuid
+  judul            String
+  instruksi        String
+  file_id          String?       @db.Uuid
+  batas_waktu      DateTime      @db.Timestamptz
+  terima_terlambat Boolean       @default(false)
+  dibuat_at        DateTime      @default(now()) @db.Timestamptz
+  pengajaran       pengajaran    @relation(fields: [pengajaran_id], references: [id])
+  penilaian        penilaian     @relation(fields: [penilaian_id], references: [id])
+  pengumpulan      pengumpulan[]
+}
+
+model pengumpulan {
+  id             String             @id @default(uuid()) @db.Uuid
+  tugas_id       String             @db.Uuid
+  murid_id       String             @db.Uuid
+  dikumpulkan_at DateTime           @db.Timestamptz
+  terlambat      Boolean
+  catatan        String?
+  umpan_balik    String?
+  tugas          tugas              @relation(fields: [tugas_id], references: [id])
+  murid          murid              @relation(fields: [murid_id], references: [id])
+  file           pengumpulan_file[]
+
+  @@unique([tugas_id, murid_id])
+}
+
+model pengumpulan_file {
+  pengumpulan_id String      @db.Uuid
+  file_id        String      @db.Uuid
+  pengumpulan    pengumpulan @relation(fields: [pengumpulan_id], references: [id], onDelete: Cascade)
+  file           file        @relation(fields: [file_id], references: [id])
+
+  @@id([pengumpulan_id, file_id])
+}
+
+model surat {
+  id              String      @id @default(uuid()) @db.Uuid
+  murid_id        String      @db.Uuid
+  jenis           String      @default("keterangan_aktif")
+  keperluan       String
+  status          StatusSurat @default(diajukan)
+  alasan          String?
+  tahun           Int?        @db.SmallInt
+  urutan          Int?
+  nomor           String?     @unique
+  isi             Json?
+  kode_verifikasi String?     @unique
+  diproses_oleh   String?     @db.Uuid
+  disetujui_oleh  String?     @db.Uuid
+  terbit_at       DateTime?   @db.Timestamptz
+  dibuat_at       DateTime    @default(now()) @db.Timestamptz
+  murid           murid       @relation(fields: [murid_id], references: [id])
+
+  @@unique([tahun, urutan])
+}
+
+model berita {
+  id              String       @id @default(uuid()) @db.Uuid
+  judul           String
+  slug            String       @unique
+  ringkasan       String
+  isi             String
+  gambar_file_id  String?      @db.Uuid
+  teks_alternatif String?
+  izin_foto       Boolean      @default(false)
+  status          StatusBerita @default(draf)
+  terbit_at       DateTime?    @db.Timestamptz
+  penulis_id      String?      @db.Uuid
+  diubah_at       DateTime     @updatedAt @db.Timestamptz
+}
+
+model pengumuman {
+  id         String   @id @default(uuid()) @db.Uuid
+  judul      String
+  slug       String?  @unique
+  isi        String
+  sasaran    Sasaran
+  peran      Peran?
+  kelas_id   String?  @db.Uuid
+  mulai      DateTime @db.Date
+  selesai    DateTime @db.Date
+  pembuat_id String?  @db.Uuid
+  dibuat_at  DateTime @default(now()) @db.Timestamptz
+  kelas      kelas?   @relation(fields: [kelas_id], references: [id])
+}
+
+model galeri {
+  id              String   @id @default(uuid()) @db.Uuid
+  file_id         String   @db.Uuid
+  keterangan      String
+  teks_alternatif String
+  urutan          Int      @default(0) @db.SmallInt
+  dibuat_at       DateTime @default(now()) @db.Timestamptz
+}
+
+model area_sekolah {
+  id           String  @id @default(uuid()) @db.Uuid
+  kode         String  @unique
+  nama         String
+  deskripsi    String
+  foto_file_id String? @db.Uuid
+}
+
+model pengaturan_sekolah {
+  id                 Int     @id @default(1)
+  nama               String
+  npsn               String
+  alamat             String
+  telepon            String  @default("")
+  email              String
+  logo_file_id       String? @db.Uuid
+  tautan_layanan     Json    @default("[]")
+  zona_waktu         String  @default("Asia/Jakarta")
+  format_nomor_surat String  @default("{urutan}/SKA/{bulan}/{tahun}")
+  jam_layanan        String  @default("")
+  sejarah            String
+  visi               String
+  misi               String
+}
+
+model impor {
+  id            String   @id @default(uuid()) @db.Uuid
+  jenis         String
+  status        String   @default("diperiksa")
+  jumlah_baris  Int
+  baris         Json
+  kesalahan     Json
+  pengunggah_id String   @db.Uuid
+  dibuat_at     DateTime @default(now()) @db.Timestamptz
+}
+
+model log_perubahan {
+  id            String   @id @default(uuid()) @db.Uuid
+  pengguna_id   String?  @db.Uuid
+  nama_pengguna String?
+  aksi          String
+  tabel         String
+  baris_id      String?  @db.Uuid
+  sebelum       Json?
+  sesudah       Json?
+  alasan        String?
+  ip            String?
+  dibuat_at     DateTime @default(now()) @db.Timestamptz
+
+  @@index([tabel, baris_id])
+  @@index([dibuat_at])
+}
+
+model kejadian {
+  id         String   @id @default(uuid()) @db.Uuid
+  jenis      String
+  keterangan String
+  dibuat_at  DateTime @default(now()) @db.Timestamptz
+
+  @@index([jenis, dibuat_at])
+}

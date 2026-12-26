@@ -1,0 +1,48 @@
+name: Pemeriksaan
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "0 1 * * 1" }] # Senin 08.00 WIB
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  celah:
+    name: Celah keamanan pustaka
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm audit --omit=dev --audit-level=high
+  periksa:
+    name: Kode, test, build, dan aksesibilitas
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_USER: sekolah, POSTGRES_PASSWORD: uji, POSTGRES_DB: sekolah }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U sekolah" --health-interval 3s --health-retries 20
+    env: { NEXT_TELEMETRY_DISABLED: 1 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Siapkan database contoh
+        run: |
+          printf '%s\n' DATABASE_URL=postgresql://sekolah:uji@localhost:5432/sekolah APP_URL=http://localhost:3000 SEED_PASSWORD="$(openssl rand -hex 12)" EMAIL_PENGIRIM=uji@contoh.test > .env
+          psql postgresql://sekolah:uji@localhost:5432/sekolah -c 'CREATE DATABASE sekolah_test'
+          npx prisma generate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run cek-3d
+      - run: npm run build
+      - name: Aksesibilitas dengan axe
+        run: |
+          npm run migrasi && npm run seed
+          npx playwright-core install --with-deps chromium
+          npm start & npx --yes wait-on@8 -t 60000 http://localhost:3000/api/sehat
+          npm run cek-axe

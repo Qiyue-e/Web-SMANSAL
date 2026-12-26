@@ -1,0 +1,4 @@
+"use client";
+import { tanggalPendek, useData } from "@/komponen/alat";
+import { Judul, Muat, Status, Tabel } from "@/komponen/ui";
+export default function Koreksi() { const d = useData("/koreksi"); return <><Judul ket="Ajukan koreksi dari tabel nilai atau dari rapor kelas, di baris murid yang rapornya sudah disetujui.">Koreksi rapor</Judul><Muat d={d}>{(x: any) => <Tabel judul="Koreksi rapor" data={x.data} kunci={(k: any) => k.id} kosong="Anda belum pernah mengajukan koreksi." kolom={[{ j: "Murid", utama: true, isi: (k: any) => `${k.murid} (${k.kelas})` }, { j: "Bagian", isi: (k: any) => k.bagian }, { j: "Semester", isi: (k: any) => k.semester }, { j: "Alasan", isi: (k: any) => k.alasan }, { j: "Status", isi: (k: any) => <><Status s={k.status} />{k.catatan_keputusan && <span className="block text-sm">{k.catatan_keputusan}</span>}</> }, { j: "Diajukan", isi: (k: any) => tanggalPendek(k.dibuat_at) }]} />}</Muat></>; }

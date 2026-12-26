@@ -1,0 +1,5 @@
+"use client";
+import { useState } from "react";
+import { kirim, unggah, useData, useKirim } from "@/komponen/alat";
+import { Formulir, Judul, Muat, Pesan, PilihFile } from "@/komponen/ui";
+export default function Pengaturan() { const d = useData("/pengaturan"), k = useKirim(), [logo, setLogo] = useState<{ file_id: string; nama: string } | null>(null); return <><Judul>Pengaturan</Judul><Muat d={d}>{(x: any) => <div className="kartu max-w-2xl"><Formulir medan={[{ n: "nama", l: "Nama sekolah", wajib: true }, { n: "npsn", l: "NPSN", wajib: true }, { n: "format_nomor_surat", l: "Format nomor surat", wajib: true, ket: "Bagian {urutan}, {bulan}, dan {tahun} diisi otomatis." }]} awal={x} tombol="Simpan" proses={k.proses} galat={k.galat} kirim={(v) => k.jalan(async () => { await kirim("PATCH", "/pengaturan", { ...v, ...(logo ? { logo_file_id: logo.file_id } : {}) }); }, "Pengaturan tersimpan.")}><PilihFile label="Logo" nama={logo?.nama} terima=".png,.jpg,.jpeg,.webp" unggah={async ([f]) => setLogo(await unggah(f, "publik"))} /><p>Zona waktu: WIB (Asia/Jakarta)</p><Pesan pesan={k.pesan} /></Formulir></div>}</Muat></>; }

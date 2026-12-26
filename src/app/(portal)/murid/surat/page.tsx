@@ -1,0 +1,10 @@
+"use client";
+import { kirim, tanggal, useData, useKirim } from "@/komponen/alat";
+import { TombolUnduh } from "@/komponen/bersama";
+import { Bagian, Formulir, Judul, Kosong, Muat, Pesan, Status, TombolPasti } from "@/komponen/ui";
+export default function Surat() {
+  const d = useData("/surat"), k = useKirim();
+  return <><Judul ket="Surat dibuat setelah diperiksa tata usaha dan disetujui kepala sekolah.">Surat keterangan aktif</Judul><Muat d={d}>{(x: any) => { const jalan = x.data.some((s: any) => ["diajukan", "menunggu_persetujuan", "dikembalikan"].includes(s.status)); return <>
+    {jalan ? <p className="mb-6 rounded-lg bg-pucat px-4 py-3">Pengajuan Anda sedang diproses. Pengajuan baru bisa dibuat setelah selesai.</p> : <Bagian judul="Ajukan surat"><div className="kartu max-w-xl"><Formulir key={x.data.length} medan={[{ n: "keperluan", l: "Untuk keperluan apa?", wajib: true, maks: 200, ket: "Misalnya: Syarat pendaftaran beasiswa" }]} tombol="Ajukan surat" proses={k.proses} galat={k.galat} kirim={(v) => k.jalan(async () => { await kirim("POST", "/surat", v); await d.muat(); }, "Pengajuan terkirim ke tata usaha.")} /></div></Bagian>}<Pesan pesan={k.pesan} />
+    <Bagian judul="Riwayat">{x.data.length ? <ul className="space-y-3">{x.data.map((s: any) => <li key={s.id} className="kartu flex flex-wrap items-center justify-between gap-3"><div><p><strong>{s.keperluan}</strong></p><p className="mt-1 text-redup">{tanggal(s.dibuat_at)}{s.nomor && ` · Nomor ${s.nomor}`} <Status s={s.status === "dikembalikan" ? "diajukan" : s.status} /></p>{s.status === "ditolak" && <p className="mt-1 text-bahaya">Alasan: {s.alasan}</p>}</div>{s.status === "terbit" && <TombolUnduh kelas="tombol" jalur={`/surat/${s.id}/pdf`}>Unduh PDF</TombolUnduh>}{s.status === "diajukan" && <TombolPasti label="Batalkan" judul="Batalkan pengajuan ini?" tombol="Batalkan pengajuan" jalan={async () => { await kirim("POST", `/surat/${s.id}/batalkan`); await d.muat(); }} />}</li>)}</ul> : <Kosong>Belum ada pengajuan surat.</Kosong>}</Bagian></>; }}</Muat></>;
+}
