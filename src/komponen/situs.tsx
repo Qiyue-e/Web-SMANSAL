@@ -16,9 +16,9 @@ export async function KepalaSitus() {
         </Link>
         <nav aria-label="Menu utama" className="hidden items-center gap-1 lg:flex">
           {MENU.map(([u, n]) => <Link key={u} href={u} className="rounded-lg px-3 py-2 font-medium hover:bg-pucat">{n}</Link>)}
-          <Link href="/login" className="tombol ml-2">Masuk portal</Link>
+          <Link href="/login" className="tombol ml-2">Masuk</Link>
         </nav>
-        <MenuHp menu={[...MENU.map(([u, n]) => ({ u, n })), { u: "/login", n: "Masuk portal" }]} />
+        <MenuHp menu={[...MENU.map(([u, n]) => ({ u, n })), { u: "/login", n: "Masuk" }]} />
       </div>
     </header>
   );

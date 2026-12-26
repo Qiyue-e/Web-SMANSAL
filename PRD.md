@@ -1267,7 +1267,7 @@ Sebagai pengunjung dengan HP lama, saya ingin beranda tetap nyaman dibuka.
 - Mode ringan menampilkan gambar diam dan empat kartu area berisi foto, nama, dan deskripsi.
 - Mode ringan dipakai kalau salah satu syarat ini terpenuhi: WebGL 2 tidak tersedia, pengguna memilih kurangi gerakan (`prefers-reduced-motion`), mode hemat data aktif, browser melaporkan memori 2 GB atau kurang, model gagal dimuat, atau model belum siap setelah 15 detik.
 - Kalau rata-rata di bawah 30 fps selama 2 detik, resolusi kanvas diturunkan ke 1×. Kalau 2 detik berikutnya masih di bawah 20 fps, beranda pindah ke mode ringan dan mengingatnya selama 7 hari.
-- Tombol "Matikan animasi" selalu tersedia, karena bendera bergerak lebih dari 5 detik (WCAG 2.2.2).
+- Tombol "Matikan animasi" dan kotak sambutan di atas animasi tidak ditampilkan, sesuai permintaan sekolah. Animasi tetap mati sendiri kalau perangkat pengunjung diatur mengurangi gerakan. Catatan: tanpa tombol itu, bendera yang bergerak lebih dari 5 detik tidak memenuhi WCAG 2.2.2.
 - Nama dan deskripsi keempat area selalu ada di HTML, jadi terbaca oleh pembaca layar dan mesin pencari di kedua mode.
 
 **Diterima jika**
