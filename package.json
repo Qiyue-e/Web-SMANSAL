@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.11"
+    "node": "24.x"
   },
   "scripts": {
     "db": "node skrip/db.mjs",
     "dev": "next dev -p 3000",
     "build": "prisma generate && next build",
-    "build:vercel": "prisma generate && prisma migrate deploy && next build",
+    "build:vercel": "prisma generate && node skrip/siapkan-online.mjs && next build",
     "salin-online": "node --env-file=.env --import tsx skrip/salin-online.ts",
     "start": "next start -p 3000",
     "migrasi": "prisma migrate deploy",
