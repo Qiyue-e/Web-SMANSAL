@@ -10,8 +10,8 @@ const HALAMAN = {
   "staf.a@contoh.test": ["/staf", "/staf/murid", "/staf/pegawai", "/staf/impor", "/staf/akademik", "/staf/kelas", "/staf/mapel", "/staf/jadwal", "/staf/jam-sekolah", "/staf/naik-kelas", "/staf/rapor", "/staf/surat", "/staf/berita", "/staf/pengumuman", "/staf/prestasi", "/staf/situs", "/staf/laporan", "/staf/masa-simpan", "/staf/pengaturan"],
   "kepsek@contoh.test": ["/kepsek", "/kepsek/rapor", "/kepsek/koreksi", "/kepsek/surat", "/kepsek/akademik", "/kepsek/laporan", "/kepsek/log"],
 };
-/** Bagian yang baru muncul setelah ditekan: setiap langkah menekan satu tombol, tab, atau tautan lalu diperiksa. */
-const TEKAN = { "/murid/jadwal": ["button List View", "link Detail", "tab Peserta", "tab Jurnal pertemuan", "tab Rekap jurnal"], "/guru/jadwal": ["button List View", "link Detail", "tab Peserta", "tab Jurnal pertemuan", "tab Rekap jurnal"], "/akun": ["tab Riwayat akademik"], "/guru/absensi": ["link X-1"] };
+/** Bagian yang baru muncul setelah ditekan: setiap langkah menekan satu tombol, tab, atau tautan lalu diperiksa. Tanda "?" berarti dilewati kalau tidak ada, misalnya jadwal hari ini di hari Minggu. */
+const TEKAN = { "/murid/jadwal": ["button List View", "link Detail", "tab Peserta", "tab Jurnal pertemuan", "tab Rekap jurnal"], "/guru/jadwal": ["button List View", "link Detail", "tab Peserta", "tab Jurnal pertemuan", "tab Rekap jurnal", "?link [0-9]+ [A-Z]"], "/akun": ["tab Riwayat akademik"], "/guru/absensi": ["?link X-1"] };
 let masalah = 0, jumlah = 0;
 // Paling banyak enam tab sekaligus, masing-masing paling banyak delapan halaman di satu ukuran layar.
 const antre = Object.entries(HALAMAN).flatMap(([siapa, daftar]) => [1280, 390].flatMap((lebar) => Array.from({ length: Math.ceil(daftar.length / 8) }, (_, i) => [siapa, daftar.slice(i * 8, i * 8 + 8), lebar]))).sort((a, b) => b[1].length - a[1].length);
@@ -23,7 +23,7 @@ const kerjakan = async ([siapa, daftar, lebar]) => {
     await p.goto(B + h, { waitUntil: "networkidle" });
     if (new URL(p.url()).pathname !== h) { masalah++; console.log(`${siapa} ${h}: dialihkan ke ${p.url()}`); continue; }
     for (const langkah of ["", ...(TEKAN[h] ?? [])]) {
-    if (langkah) { const [r, ...n] = langkah.split(" "); await p.getByRole(r, { name: new RegExp(`^${n.join(" ")}`) }).first().click(); await p.waitForLoadState("networkidle"); await p.waitForTimeout(200); }
+    if (langkah) { const boleh = langkah.startsWith("?"), [r, ...n] = langkah.replace("?", "").split(" "), e = p.getByRole(r, { name: new RegExp(`^${n.join(" ")}`) }).first(); if (boleh && !(await e.waitFor({ timeout: 3000 }).then(() => true, () => false))) continue; await e.click(); await p.waitForLoadState("networkidle"); await p.waitForTimeout(200); }
     const { violations } = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze(); jumlah++;
     for (const v of violations) { masalah++; console.log(`${h} ${langkah} (${lebar}px) ${v.impact} ${v.id}: ${v.help}\n    ${v.nodes.slice(0, 3).map((n) => `${n.target} ${n.failureSummary?.split("\n")[1]?.trim() ?? ""}`).join("\n    ")}`); }
     }
