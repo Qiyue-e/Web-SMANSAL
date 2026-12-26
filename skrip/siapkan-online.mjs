@@ -1,4 +1,4 @@
-/** Dijalankan Vercel sebelum build produksi: membuat tabel lewat migrasi dan bucket pribadi untuk file. Aman dijalankan berulang. */
+/** Dijalankan Vercel sebelum build produksi: membuat tabel lewat migrasi, mengisi data dasar sekolah, dan membuat bucket pribadi untuk file. Aman dijalankan berulang. */
 import { execSync } from "node:child_process";
 const e = process.env;
 // Pratinjau tidak boleh mengubah database yang sedang dipakai.
@@ -6,6 +6,7 @@ if (e.VERCEL_ENV !== "production") { console.log("Bukan pemasangan produksi, dat
 if (!e.POSTGRES_URL_NON_POOLING && !e.DATABASE_URL) throw new Error("Sambungan Supabase belum ada di proyek Vercel ini.");
 console.log(`Lokasi database: ${(e.POSTGRES_POOLER_HOST ?? "").match(/aws-\d+-([a-z0-9-]+)\.pooler/)?.[1] ?? "tidak diketahui"}, lokasi server: ${e.VERCEL_REGION ?? "sesuai vercel.json"}`);
 execSync("npx prisma migrate deploy", { stdio: "inherit" });
+execSync("node --import tsx prisma/isi-dasar.ts", { stdio: "inherit" });
 const alamat = e.SUPABASE_URL?.replace(/\/$/, ""), kunci = e.SUPABASE_SECRET_KEY || e.SUPABASE_SERVICE_ROLE_KEY, id = e.SUPABASE_BUCKET || "berkas";
 if (!alamat || !kunci) throw new Error("SUPABASE_URL atau SUPABASE_SECRET_KEY belum ada.");
 const kepala = { apikey: kunci, Authorization: `Bearer ${kunci}`, "Content-Type": "application/json" }, isi = JSON.stringify({ id, name: id, public: false, file_size_limit: 20 * 1024 * 1024 });

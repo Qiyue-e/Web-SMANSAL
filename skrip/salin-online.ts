@@ -14,8 +14,8 @@ await a.connect(); await b.connect();
 try {
   // Sesi login, token, dan kunci QR tidak ikut disalin.
   const LEWATI = new Set(["_prisma_migrations", "sesi_login", "token_reset", "percobaan_login", "kejadian"]);
-  // Tabel ini sudah berisi nilai awal dari migrasi, jadi isinya diganti.
-  const BAWAAN = new Set(["jam_sekolah"]);
+  // Tabel ini diisi otomatis saat pemasangan, jadi isinya diganti. Selama belum ada akun, belum ada pekerjaan siapa pun yang hilang.
+  const BAWAAN = new Set(["jam_sekolah", "pengaturan_sekolah", "mata_pelajaran", "area_sekolah"]);
   const tabel = (await a.query("SELECT table_name t, array_agg(column_name::text ORDER BY ordinal_position) k, array_agg(udt_name::text ORDER BY ordinal_position) u FROM information_schema.columns WHERE table_schema = 'public' AND table_name IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public') GROUP BY 1")).rows.filter((x) => !LEWATI.has(x.t)) as { t: string; k: string[]; u: string[] }[];
   for (const { t } of tabel) if (!BAWAAN.has(t) && (await b.query(`SELECT 1 FROM public.${q(t)} LIMIT 1`)).rowCount) throw new Error(`Tabel ${t} di tujuan sudah berisi. Tidak ada yang disalin.`);
   // Tabel yang dirujuk disalin lebih dulu.
