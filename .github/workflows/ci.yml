@@ -44,5 +44,5 @@ jobs:
         run: |
           npm run migrasi && npm run seed
           npx playwright-core install --with-deps chromium
-          npm start & npx --yes wait-on@8 -t 60000 http://localhost:3000/api/sehat
+          npm start & npx --yes wait-on@8 -t 60000 http-get://localhost:3000/api/sehat
           npm run cek-axe
