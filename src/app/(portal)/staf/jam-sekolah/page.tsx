@@ -31,6 +31,6 @@ export default function HalamanJam() {
   return <><Judul ket="Berlaku untuk semua kelas.">Jam sekolah</Judul><Pesan pesan={pesan} />
     <Muat d={d}>{(x) => { const akhir = x.berikutnya.at(-1) ?? x.sekarang; return <><Bagian judul="Jam sekolah sekarang"><div className="kartu"><Ringkas jam={x.sekarang.jam} /></div></Bagian>
       {x.berikutnya.map((v) => <Bagian key={v.berlaku_mulai} judul={`Berlaku mulai ${tanggal(v.berlaku_mulai)}`}><div className="kartu"><Ringkas jam={v.jam} /></div></Bagian>)}
-      <Bagian judul="Ubah jam sekolah"><Info judul="Jadwal ikut bergeser">Jadwal semua kelas menyesuaikan jam baru mulai tanggal yang dipilih, dengan urutan pelajaran yang sama. Jadwal dan absensi sebelum tanggal itu tidak berubah. Kalau jumlah jam masuknya bertambah atau berkurang, jadwal di hari itu tidak digeser dan perlu diatur di menu Jadwal.</Info>
+      <Bagian judul="Ubah jam sekolah"><Info judul="Jadwal ikut bergeser">Mulai tanggal yang dipilih, semua kelas memakai jam baru dengan urutan pelajaran yang sama. Kalau jumlah jam masuknya berubah, atur sendiri jadwal hari itu di menu Jadwal.</Info>
         <Ubah key={JSON.stringify(akhir)} awal={akhir} selesai={async (h, mulai) => { await d.muat(); setPesan(`Jam sekolah tersimpan, berlaku mulai ${tanggal(mulai)}. ${h.digeser} jadwal digeser.${h.tertinggal ? ` ${h.tertinggal} jadwal berada di luar jam baru dan perlu diatur di menu Jadwal.` : ""}`); window.scrollTo({ top: 0 }); }} /></Bagian></>; }}</Muat></>;
 }

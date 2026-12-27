@@ -1,5 +1,4 @@
 "use client";
-import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { KELOMPOK, kelompokkan } from "@/fitur/hitung";
@@ -7,9 +6,9 @@ import { angka, persen, tanggal, tanggalPendek, unduhBerkas, useData, useKirim }
 import { Bagian, Gulir, Judul, Kosong, Pesan, Status, Tabel } from "./ui";
 
 export const geser = (t: string, n: number) => new Date(new Date(`${t}T00:00:00Z`).getTime() + n * 86400_000).toISOString().slice(0, 10);
-export const Pengumuman = ({ data }: { data: any[] }) => <Bagian id="pengumuman" judul="Pengumuman">{data.length ? <Gulir label="Daftar pengumuman"><ul className="space-y-3">{data.map((p) => <li key={p.id} className="kartu"><p className="text-sm text-redup">{tanggal(p.mulai)}</p><h3 className="text-base">{p.judul}</h3><p className="mt-1 whitespace-pre-line">{p.isi.length > 300 ? `${p.isi.slice(0, 300)}…` : p.isi}</p></li>)}</ul></Gulir> : <Kosong>Tidak ada pengumuman saat ini.</Kosong>}</Bagian>;
+export const Pengumuman = ({ data }: { data: any[] }) => <Bagian id="pengumuman" judul="Pengumuman">{data.length ? <Gulir label="Daftar pengumuman"><ul className="divide-y divide-garis">{data.map((p) => <li key={p.id} className="py-4 first:pt-0 last:pb-0"><p className="text-sm text-redup">{tanggal(p.mulai)}</p><h3 className="mt-0.5 text-base">{p.judul}</h3><p className="mt-1 whitespace-pre-line">{p.isi.length > 300 ? `${p.isi.slice(0, 300)}…` : p.isi}</p></li>)}</ul></Gulir> : <Kosong>Tidak ada pengumuman saat ini.</Kosong>}</Bagian>;
 /** Angka dashboard yang membuka daftarnya. */
-export const Angka = ({ n, l, href, tekan, ikon: Ikon }: { n: number | string; l: string; href?: string; tekan?: boolean; ikon?: LucideIcon }) => { const isi = <>{Ikon && <span className={`grid size-12 shrink-0 place-items-center rounded-full max-sm:hidden ${tekan ? "bg-bahaya-pucat text-bahaya" : "bg-pucat text-tua"}`}><Ikon aria-hidden /></span>}<span><span className={`block text-2xl font-bold leading-tight tabular-nums ${tekan ? "text-bahaya" : ""}`}>{n}</span><span className="text-redup max-sm:text-sm max-sm:leading-snug">{l}</span></span></>, k = "kartu flex h-full items-center gap-4"; return href ? <Link href={href} className={`${k} hover:border-tua`}>{isi}</Link> : <div className={k}>{isi}</div>; };
+export const Angka = ({ n, l, href, tekan }: { n: number | string; l: string; href?: string; tekan?: boolean }) => { const isi = <><span><span className={`block text-3xl font-semibold leading-tight tabular-nums ${tekan ? "text-bahaya" : ""}`}>{n}</span><span className="text-redup max-sm:text-sm max-sm:leading-snug">{l}</span></span></>, k = "kartu flex h-full items-center gap-4"; return href ? <Link href={href} className={`${k} hover:border-tua`}>{isi}</Link> : <div className={k}>{isi}</div>; };
 export function IsiKehadiran({ d }: { d: any }) {
   return <><div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5"><Angka n={persen(d.persen)} l="Kehadiran" />{(["hadir", "sakit", "izin", "alpa"] as const).map((x) => <Angka key={x} n={d[x]} l={`${x[0].toUpperCase()}${x.slice(1)} (pertemuan)`} />)}</div>
     <p className="mb-6">Hari tidak hadir yang masuk rapor: sakit {d.hari.sakit}, izin {d.hari.izin}, tanpa keterangan {d.hari.alpa}.</p>
